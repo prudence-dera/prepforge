@@ -1068,6 +1068,32 @@ function TravelersPrep() {
     weekday: 'long'
   });
   const [liveQuestions, setLiveQuestions] = useState([]);
+  const [selectedTrack, setSelectedTrack] = useState('All');
+  const [selectedDifficulty, setSelectedDifficulty] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+
+  const filteredQuestions = liveQuestions.filter(q => {
+    const matchesTrack =
+      selectedTrack === 'All' || q.track === selectedTrack;
+
+    const matchesDifficulty =
+      selectedDifficulty === 'All' ||
+      q.difficulty === selectedDifficulty;
+
+    const matchesCategory =
+      selectedCategory === 'All' ||
+      q.category === selectedCategory;
+
+    return matchesTrack && matchesDifficulty && matchesCategory;
+  });
+  const availableCategories = [
+    ...new Set(
+      liveQuestions
+        .filter(q => selectedTrack === 'All' || q.track === selectedTrack)
+        .map(q => q.category)
+        .filter(Boolean)
+    )
+  ].sort();
 
   useEffect(() => {
     async function loadInterviewQuestions() {
@@ -1141,9 +1167,75 @@ function TravelersPrep() {
         </ul>
         <div style={{ marginTop: 24 }}>
           <h3>Live Interview Question Bank</h3>
-          <p>{liveQuestions.length} questions loaded from Supabase.</p>
+          <label htmlFor="trackFilter">Choose Interview Track:</label>
 
-          {liveQuestions.map((q) => (
+          <select
+            id="trackFilter"
+            value={selectedTrack}
+            onChange={(e) => setSelectedTrack(e.target.value)}
+            style={{ padding: 10, marginLeft: 12, borderRadius: 8 }}
+          >
+            <option value="All">All Tracks</option>
+            <option value="Travelers Data Engineer">Travelers Data Engineer</option>
+            <option value="Entry-Level Data Engineer">Entry-Level Data Engineer</option>
+            <option value="AI / ML">AI / ML</option>
+          </select>
+          <div style={{ marginTop: 16 }}>
+            <label htmlFor="difficultyFilter">
+              Choose Difficulty:
+            </label>
+
+            <select
+              id="difficultyFilter"
+              value={selectedDifficulty}
+              onChange={(e) => setSelectedDifficulty(e.target.value)}
+              style={{
+                padding: 10,
+                marginLeft: 12,
+                borderRadius: 8
+              }}
+            >
+              <option value="All">All Difficulties</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </div>
+          <div style={{ marginTop: 16 }}>
+            <label htmlFor="categoryFilter">
+              Choose Category:
+            </label>
+
+            <select
+              id="categoryFilter"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              style={{
+                padding: 10,
+                marginLeft: 12,
+                borderRadius: 8
+              }}
+            >
+              <option value="All">All Categories</option>
+
+              {availableCategories.map(category => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p>{liveQuestions.length} questions loaded from Supabase.</p>
+          <p>
+            Showing {filteredQuestions.length} of {liveQuestions.length} questions
+          </p>
+          {liveQuestions.length > 0 && filteredQuestions.length === 0 && (
+            <p style={{ marginTop: 20, color: '#aab7d4' }}>
+              No questions match these filters. Try another
+              category or difficulty level.
+            </p>
+          )}
+          {filteredQuestions.map((q) => (
             <div
               key={q.id}
               className="panel"
